@@ -101,10 +101,9 @@ async function api(path, options = {}) {
 
 function toast(message, type = 'info') {
   const box = $('#toasts');
-  const icons = { success: '✅', error: '⚠️', info: 'ℹ️' };
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.innerHTML = `<span class="t-ico">${icons[type] || icons.info}</span><span>${esc(message)}</span>`;
+  el.innerHTML = `<span>${esc(message)}</span>`;
   box.appendChild(el);
   while (box.children.length > 4) box.removeChild(box.firstChild);
   setTimeout(() => {
@@ -215,7 +214,7 @@ function renderCart(total, stockBy, warehouseOnline) {
     .filter((e) => e.product && e.qty > 0);
 
   if (!entries.length) {
-    box.innerHTML = '<div class="cart-empty">Корзина пуста.<br>Добавьте товары с витрины 👈</div>';
+    box.innerHTML = '<div class="cart-empty">Корзина пуста.<br>Добавьте товары с витрины</div>';
   } else {
     box.innerHTML = entries.map(({ product: p, qty }) => {
       const st = stockBy.get(p.id);
@@ -223,7 +222,6 @@ function renderCart(total, stockBy, warehouseOnline) {
       const warn = warehouseOnline && st && qty > available
         ? `<div class="ci-warn">На складе ${available} шт. — заказ будет отклонён складом</div>` : '';
       return `<div class="cart-item">
-        <div class="ci-icon">${esc(p.icon)}</div>
         <div class="ci-info">
           <div class="ci-name">${esc(p.name)}</div>
           <div class="ci-price">${fmtMoney(p.price)} × ${qty} = <b>${fmtMoney(p.price * qty)}</b></div>
@@ -234,7 +232,7 @@ function renderCart(total, stockBy, warehouseOnline) {
           <span>${qty}</span>
           <button data-action="qty-inc" data-id="${p.id}" title="Увеличить">+</button>
         </div>
-        <button class="ci-remove" data-action="cart-remove" data-id="${p.id}" title="Удалить из корзины">✕</button>
+        <button class="ci-remove" data-action="cart-remove" data-id="${p.id}" title="Удалить из корзины">×</button>
       </div>`;
     }).join('');
   }
@@ -251,7 +249,7 @@ function renderShop() {
 
   const grid = $('#product-grid');
   if (!state.products.length) {
-    grid.innerHTML = '<div class="empty-card" style="grid-column:1/-1"><span class="big-ico">📦</span>Каталог пуст или сервис каталога недоступен</div>';
+    grid.innerHTML = '<div class="empty-card" style="grid-column:1/-1">Каталог пуст или сервис каталога недоступен</div>';
   } else {
     grid.innerHTML = state.products.map((p) => {
       const st = stockBy.get(p.id);
@@ -266,7 +264,6 @@ function renderShop() {
       const out = warehouseOnline && st && st.available === 0;
       return `<article class="product-card ${out ? 'out' : ''}">
         <div class="product-top">
-          <div class="product-icon">${esc(p.icon)}</div>
           <span class="stock-badge ${stockCls}">${stockText}</span>
         </div>
         <div>
@@ -298,12 +295,12 @@ function renderShop() {
 function renderOrders() {
   const box = $('#orders-list');
   if (!state.orders.length) {
-    box.innerHTML = '<div class="empty-card"><span class="big-ico">📦</span>Заказов пока нет. Оформите первый заказ на вкладке «Витрина».</div>';
+    box.innerHTML = '<div class="empty-card">Заказов пока нет. Оформите первый заказ на вкладке «Витрина».</div>';
     return;
   }
   box.innerHTML = state.orders.map((o) => {
     const st = ORDER_STATUS[o.status] || { label: o.status, cls: 'badge-new' };
-    const items = o.items.map((i) => `<span class="chip">${esc(i.icon || '📦')} ${esc(i.name)} × ${i.qty} <span class="muted">· ${fmtMoney(i.subtotal)}</span></span>`).join('');
+    const items = o.items.map((i) => `<span class="chip">${esc(i.name)} × ${i.qty} <span class="muted">· ${fmtMoney(i.subtotal)}</span></span>`).join('');
     const history = o.history.map((h, idx) => {
       const arrow = idx < o.history.length - 1 ? '<span class="hist-arrow">→</span>' : '';
       return `<span class="hist-step hist-${esc(h.status)}" title="${esc(h.comment || '')}">${fmtTime(h.ts)} ${HISTORY_LABEL[h.status] || esc(h.status)}</span>${arrow}`;
@@ -313,7 +310,7 @@ function renderOrders() {
         <div class="order-id">Заказ <span>№${o.id}</span></div>
         <span class="badge ${st.cls}">${st.label}</span>
       </div>
-      <div class="order-meta">👤 ${esc(o.customer)} &nbsp;·&nbsp; 🕒 ${fmtDateTime(o.created_at)}</div>
+      <div class="order-meta">${esc(o.customer)} &nbsp;·&nbsp; ${fmtDateTime(o.created_at)}</div>
       <div class="order-items">${items}</div>
       <div class="order-foot">
         <div class="order-history">${history}</div>
@@ -326,15 +323,15 @@ function renderOrders() {
 function renderWarehouse() {
   const tasksBox = $('#warehouse-tasks');
   if (!isOnline('warehouse')) {
-    tasksBox.innerHTML = '<div class="empty-card"><span class="big-ico">🏭</span>Сервис склада недоступен</div>';
+    tasksBox.innerHTML = '<div class="empty-card">Сервис склада недоступен</div>';
   } else if (!state.tasks.length) {
-    tasksBox.innerHTML = '<div class="empty-card"><span class="big-ico">📋</span>Задач на сборку пока нет. Оформите заказ — склад получит событие <code>order.created</code>.</div>';
+    tasksBox.innerHTML = '<div class="empty-card">Задач на сборку пока нет. Оформите заказ — склад получит событие <code>order.created</code>.</div>';
   } else {
     tasksBox.innerHTML = state.tasks.map((t) => {
-      const items = t.items.map((i) => `<span class="chip">${esc(i.icon || '📦')} ${esc(i.name)} × ${i.qty}</span>`).join('');
+      const items = t.items.map((i) => `<span class="chip">${esc(i.name)} × ${i.qty}</span>`).join('');
       const side = t.status === 'awaiting'
         ? `<span class="badge badge-warn">Ожидает сборки</span>
-           <button class="btn btn-primary" data-action="ship" data-order="${t.order_id}">📦 Собрать и отправить</button>`
+           <button class="btn btn-primary" data-action="ship" data-order="${t.order_id}">Собрать и отправить</button>`
         : `<span class="badge badge-shipped">Передан в доставку</span><span class="muted small">${fmtTime(t.shipped_at)}</span>`;
       return `<article class="task-card ${esc(t.status)}">
         <div class="task-main">
@@ -347,15 +344,14 @@ function renderWarehouse() {
     }).join('');
   }
 
-  const iconBy = new Map(state.products.map((p) => [p.id, p.icon]));
   const stockBox = $('#warehouse-stock');
   if (!state.stock.length) {
-    stockBox.innerHTML = '<div class="empty-card" style="grid-column:1/-1"><span class="big-ico">📦</span>Нет данных об остатках</div>';
+    stockBox.innerHTML = '<div class="empty-card" style="grid-column:1/-1">Нет данных об остатках</div>';
   } else {
     stockBox.innerHTML = state.stock.map((s) => {
       const cls = s.available === 0 ? 'out' : s.available <= 3 ? 'low' : '';
       return `<div class="stock-card ${cls}">
-        <div class="stock-top"><span class="stock-ico">${esc(iconBy.get(s.product_id) || '📦')}</span><span class="stock-name">${esc(s.name)}</span></div>
+        <div class="stock-top"><span class="stock-name">${esc(s.name)}</span></div>
         <div class="stock-nums">
           <div><b>${s.available}</b><small>свободно</small></div>
           <div><b>${s.reserved}</b><small>резерв</small></div>
@@ -369,17 +365,16 @@ function renderWarehouse() {
 function renderNotifications() {
   const box = $('#notifications-list');
   if (!state.notifications.length) {
-    box.innerHTML = '<div class="empty-card"><span class="big-ico">🔔</span>Уведомлений пока нет. Они появятся после оформления первого заказа.</div>';
+    box.innerHTML = '<div class="empty-card">Уведомлений пока нет. Они появятся после оформления первого заказа.</div>';
     return;
   }
   box.innerHTML = state.notifications.map((n) => `<article class="notif-card">
-    <div class="notif-ico">🔔</div>
     <div class="notif-body">
       <div class="notif-msg">${esc(n.message)}</div>
       <div class="notif-meta">
         <span class="chip">Заказ №${n.order_id}</span>
-        <span>👤 ${esc(n.customer)}</span><span>·</span>
-        <span>🕒 ${fmtDateTime(n.created_at)}</span><span>·</span>
+        <span>${esc(n.customer)}</span><span>·</span>
+        <span>${fmtDateTime(n.created_at)}</span><span>·</span>
         <span>событие <code>${esc(n.event)}</code></span>
       </div>
     </div>
@@ -474,7 +469,7 @@ function renderMonitor() {
   const dlqBox = $('#dlq-list');
   const replayAll = $('#replay-all-btn');
   if (!dlq.length) {
-    dlqBox.innerHTML = '<div class="dlq-empty">Мёртвая очередь пуста — все сообщения успешно обработаны ✅<br><span class="small">Нажмите «Смоделировать сбой», чтобы увидеть повторы и DLQ в действии.</span></div>';
+    dlqBox.innerHTML = '<div class="dlq-empty">Мёртвая очередь пуста — все сообщения успешно обработаны.<br><span class="small">Нажмите «Смоделировать сбой», чтобы увидеть повторы и DLQ в действии.</span></div>';
     replayAll.style.display = 'none';
   } else {
     replayAll.style.display = '';
@@ -485,7 +480,7 @@ function renderMonitor() {
       </div>
       <div class="dlq-error">${esc(m.error || 'ошибка обработки')}</div>
       <div class="dlq-meta">попыток: ${m.attempt}/${m.max_attempts} · издатель: ${esc(m.publisher || '—')} · исходная очередь: ${esc(m.origin_queue || '—')}</div>
-      <button class="btn btn-ghost btn-sm" data-action="replay" data-id="${esc(m.id)}">↻ Переотправить</button>
+      <button class="btn btn-ghost btn-sm" data-action="replay" data-id="${esc(m.id)}">Переотправить</button>
     </div>`).join('');
   }
 }
@@ -625,7 +620,6 @@ $('#product-form').addEventListener('submit', async (e) => {
     description: String(fd.get('description') || '').trim(),
     price: Number(fd.get('price')),
     category: String(fd.get('category') || '').trim() || 'Прочее',
-    icon: String(fd.get('icon') || '').trim() || '📦',
     initial_stock: parseInt(fd.get('initial_stock'), 10) || 0,
   };
   if (!body.name) { toast('Укажите название товара', 'error'); return; }
@@ -640,7 +634,23 @@ $('#product-form').addEventListener('submit', async (e) => {
   }
 });
 
+/* --------------------- глубокие ссылки (вкладка@якорь) --------------------- */
+
+function applyHash() {
+  const raw = location.hash.replace(/^#/, '');
+  if (!raw) return;
+  const at = raw.indexOf('@');
+  const tab = at === -1 ? raw : raw.slice(0, at);
+  const anchor = at === -1 ? '' : raw.slice(at + 1);
+  if (document.getElementById(`panel-${tab}`)) switchTab(tab);
+  if (anchor) {
+    const el = document.getElementById(anchor);
+    if (el) el.scrollIntoView({ block: 'start' });
+  }
+}
+window.addEventListener('hashchange', applyHash);
+
 /* --------------------------------- старт ---------------------------------- */
 
 render();
-pollLoop();
+pollLoop().then(applyHash);

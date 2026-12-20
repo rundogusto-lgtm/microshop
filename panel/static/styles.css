@@ -79,16 +79,6 @@ h3 { margin: 0; font-size: 16px; }
 
 .brand { display: flex; align-items: center; gap: 12px; }
 
-.brand-logo {
-  width: 44px;
-  height: 44px;
-  display: grid;
-  place-items: center;
-  font-size: 24px;
-  border-radius: 13px;
-  background: linear-gradient(135deg, var(--accent), var(--accent-2));
-  box-shadow: 0 8px 22px rgba(91, 140, 255, 0.45);
-}
 
 .brand-title { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; line-height: 1.15; }
 .brand-sub { font-size: 12px; color: var(--muted); }
@@ -173,7 +163,6 @@ h3 { margin: 0; font-size: 16px; }
   box-shadow: 0 6px 18px rgba(91, 140, 255, 0.18);
 }
 
-.tab-ico { font-size: 16px; }
 
 .tab-badge {
   display: none;
@@ -324,18 +313,8 @@ h3 { margin: 0; font-size: 16px; }
 .product-card:hover { transform: translateY(-3px); border-color: rgba(91, 140, 255, 0.45); }
 .product-card.out { opacity: 0.72; }
 
-.product-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.product-top { display: flex; align-items: flex-start; justify-content: flex-end; gap: 8px; }
 
-.product-icon {
-  width: 52px;
-  height: 52px;
-  display: grid;
-  place-items: center;
-  font-size: 28px;
-  border-radius: 14px;
-  background: linear-gradient(135deg, rgba(91, 140, 255, 0.20), rgba(124, 92, 255, 0.18));
-  border: 1px solid rgba(91, 140, 255, 0.25);
-}
 
 .stock-badge {
   display: inline-flex;
@@ -416,7 +395,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 2
   border: 1px solid var(--border-soft);
 }
 
-.ci-icon { font-size: 22px; text-align: center; }
 .ci-name { font-weight: 600; font-size: 13px; line-height: 1.25; }
 .ci-price { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
 .ci-price b { color: var(--text); }
@@ -569,7 +547,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 2
   color: var(--muted);
   font-size: 14px;
 }
-.empty-card .big-ico { font-size: 34px; display: block; margin-bottom: 8px; }
 
 /* ---------------------------------------------------------------- склад */
 .task-card {
@@ -599,7 +576,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 2
 .stock-card.out { border-color: rgba(255, 93, 108, 0.45); }
 
 .stock-top { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
-.stock-ico { font-size: 22px; }
 .stock-name { font-weight: 700; font-size: 13.5px; line-height: 1.25; }
 
 .stock-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
@@ -612,17 +588,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 2
 /* ---------------------------------------------------------------- уведомления */
 .notif-card { display: flex; gap: 14px; padding: 15px 18px; align-items: flex-start; }
 
-.notif-ico {
-  flex: 0 0 auto;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
-  font-size: 19px;
-  border-radius: 12px;
-  background: linear-gradient(135deg, rgba(91, 140, 255, 0.22), rgba(124, 92, 255, 0.2));
-  border: 1px solid rgba(91, 140, 255, 0.3);
-}
 
 .notif-body { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .notif-msg { font-size: 14.5px; font-weight: 600; line-height: 1.4; }
@@ -685,7 +650,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 2
 }
 .flow-node b { font-size: 13px; }
 .flow-node small { font-size: 10.5px; color: var(--muted); font-family: "Cascadia Code", Consolas, monospace; }
-.flow-node .fn-ico { font-size: 20px; line-height: 1.2; }
 
 .flow-broker {
   background: linear-gradient(135deg, rgba(91, 140, 255, 0.25), rgba(124, 92, 255, 0.25));
@@ -877,7 +841,6 @@ input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(91, 140, 2
 .toast.error { border-color: rgba(255, 93, 108, 0.6); background: #2a1723; }
 .toast.info { border-color: rgba(76, 201, 240, 0.5); }
 .toast.hide { opacity: 0; transform: translateX(14px); transition: opacity 0.3s, transform 0.3s; }
-.toast .t-ico { flex: 0 0 auto; }
 
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(10px) scale(0.97); }
