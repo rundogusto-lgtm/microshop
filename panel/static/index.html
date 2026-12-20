@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MicroShop — обмен данными между микросервисами</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <div class="brand-logo">🛍️</div>
+    <div>
+      <div class="brand-title">MicroShop</div>
+      <div class="brand-sub">демо-панель обмена данными между микросервисами</div>
+    </div>
+  </div>
+  <div class="status-bar">
+    <div class="health-pills" id="health-pills"></div>
+    <div class="clock" id="clock">--:--:--</div>
+  </div>
+</header>
+
+<nav class="tabs" id="tabs">
+  <button class="tab active" data-tab="shop"><span class="tab-ico">🛒</span> Витрина</button>
+  <button class="tab" data-tab="orders"><span class="tab-ico">📦</span> Заказы <span class="tab-badge" id="badge-orders"></span></button>
+  <button class="tab" data-tab="warehouse"><span class="tab-ico">🏭</span> Склад <span class="tab-badge" id="badge-warehouse"></span></button>
+  <button class="tab" data-tab="notifications"><span class="tab-ico">🔔</span> Уведомления</button>
+  <button class="tab" data-tab="monitor"><span class="tab-ico">📡</span> Мониторинг</button>
+</nav>
+
+<main class="container">
+
+  <!-- ======================== ВИТРИНА ======================== -->
+  <section class="tab-panel active" id="panel-shop">
+    <div class="shop-layout">
+      <div class="shop-main">
+        <div class="section-head">
+          <div>
+            <h2>Витрина магазина</h2>
+            <p class="muted">Товары приходят из сервиса каталога, остатки — из сервиса склада</p>
+          </div>
+          <span class="pill pill-info">catalog&nbsp;:8101 → warehouse&nbsp;:8103</span>
+        </div>
+
+        <div class="product-grid" id="product-grid"></div>
+
+        <details class="admin-card" id="admin-card">
+          <summary>➕ Добавить товар в каталог <span class="muted">— порождает событие <code>product.created</code></span></summary>
+          <form id="product-form" class="product-form" autocomplete="off">
+            <label>Название
+              <input name="name" required maxlength="120" placeholder="Например, Смарт-часы Pulse">
+            </label>
+            <label>Иконка (эмодзи)
+              <input name="icon" maxlength="8" value="📦">
+            </label>
+            <label>Категория
+              <input name="category" maxlength="60" value="Электроника">
+            </label>
+            <label>Цена, ₽
+              <input name="price" type="number" min="0" step="1" required value="1990">
+            </label>
+            <label>Начальный остаток, шт.
+              <input name="initial_stock" type="number" min="0" step="1" required value="5">
+            </label>
+            <label class="wide">Описание
+              <input name="description" maxlength="500" placeholder="Краткое описание товара">
+            </label>
+            <button class="btn btn-primary" type="submit">Добавить товар</button>
+          </form>
+        </details>
+      </div>
+
+      <aside class="cart-card">
+        <h3>🛒 Корзина</h3>
+        <label class="cart-customer">Имя клиента
+          <input id="customer-name" value="Иван Петров" maxlength="120" autocomplete="off">
+        </label>
+        <div id="cart-items" class="cart-items"></div>
+        <div class="cart-total"><span>Итого</span><strong id="cart-total">0 ₽</strong></div>
+        <button class="btn btn-primary btn-block" id="checkout-btn" data-action="checkout">Оформить заказ</button>
+        <p class="muted small">Заказ уйдёт в сервис заказов → событие <code>order.created</code> → брокер доставит его на склад и в уведомления.</p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ======================== ЗАКАЗЫ ======================== -->
+  <section class="tab-panel" id="panel-orders">
+    <div class="section-head">
+      <div>
+        <h2>Заказы</h2>
+        <p class="muted">Статусы меняются автоматически по событиям из брокера: <code>stock.reserved</code>, <code>stock.rejected</code>, <code>order.shipped</code></p>
+      </div>
+    </div>
+    <div id="orders-list" class="stack"></div>
+  </section>
+
+  <!-- ======================== СКЛАД ======================== -->
+  <section class="tab-panel" id="panel-warehouse">
+    <div class="section-head">
+      <div>
+        <h2>Склад</h2>
+        <p class="muted">Заказы поступают из сервиса заказов через событие <code>order.created</code>. Нажмите «Собрать и отправить», чтобы передать заказ в доставку.</p>
+      </div>
+    </div>
+    <h3 class="sub-title">📋 Задачи на сборку</h3>
+    <div id="warehouse-tasks" class="stack"></div>
+    <h3 class="sub-title">📦 Остатки на складе</h3>
+    <div id="warehouse-stock" class="stock-grid"></div>
+  </section>
+
+  <!-- ======================== УВЕДОМЛЕНИЯ ======================== -->
+  <section class="tab-panel" id="panel-notifications">
+    <div class="section-head">
+      <div>
+        <h2>Уведомления</h2>
+        <p class="muted">Сервис уведомлений получает копии всех ключевых событий и формирует сообщения клиенту</p>
+      </div>
+    </div>
+    <div id="notifications-list" class="stack"></div>
+  </section>
+
+  <!-- ======================== МОНИТОРИНГ ======================== -->
+  <section class="tab-panel" id="panel-monitor">
+    <div class="section-head">
+      <div>
+        <h2>Мониторинг обмена данными</h2>
+        <p class="muted">Состояние очередей, живой поток событий и мёртвая очередь сообщений</p>
+      </div>
+      <button class="btn btn-danger-ghost" data-action="simulate-failure" title="Опубликовать событие order.created с меткой сбоя: склад выбросит исключение, брокер повторит доставку 5 раз и отправит сообщение в DLQ">💥 Смоделировать сбой</button>
+    </div>
+
+    <div id="monitor-cards" class="stat-cards"></div>
+
+    <div class="flow-card">
+      <div class="flow-title">Схема обмена событиями <span class="muted">— сервисы общаются через брокер, а не напрямую</span></div>
+      <div class="flow">
+        <div class="flow-node">
+          <span class="fn-ico">🛒</span>
+          <b>Витрина</b>
+          <small>панель :8080</small>
+        </div>
+        <div class="flow-arrow"><span>→</span><small>POST /orders</small></div>
+        <div class="flow-node">
+          <span class="fn-ico">📦</span>
+          <b>Заказы</b>
+          <small>orders :8102</small>
+        </div>
+        <div class="flow-arrow"><span>→</span><small>order.created</small></div>
+        <div class="flow-node flow-broker">
+          <span class="fn-ico">📡</span>
+          <b>Брокер</b>
+          <small>shop.events :8100</small>
+        </div>
+        <div class="flow-arrow"><span>→</span><small>fan-out</small></div>
+        <div class="flow-targets">
+          <div class="flow-node">
+            <span class="fn-ico">🏭</span>
+            <b>Склад</b>
+            <small>warehouse :8103</small>
+          </div>
+          <div class="flow-node">
+            <span class="fn-ico">🔔</span>
+            <b>Уведомления</b>
+            <small>notifications :8104</small>
+          </div>
+        </div>
+      </div>
+      <div class="flow-return">
+        ↩ Обратные события: <code>stock.reserved</code> · <code>stock.rejected</code> · <code>order.shipped</code> → <b>Заказы</b> (смена статуса) и <b>Уведомления</b> (сообщение клиенту)
+      </div>
+    </div>
+
+    <h3 class="sub-title">🗂 Очереди сообщений</h3>
+    <div id="queues-grid" class="queues-grid"></div>
+
+    <div class="monitor-layout">
+      <div class="feed-card">
+        <div class="card-head">
+          <h3>Живой поток событий</h3>
+          <span class="muted small" id="events-count"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="events-table">
+            <thead>
+              <tr>
+                <th>Время</th>
+                <th>Событие</th>
+                <th>Маршрут</th>
+                <th>Очередь</th>
+                <th>Издатель → получатель</th>
+                <th>Детали</th>
+              </tr>
+            </thead>
+            <tbody id="events-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="dlq-card">
+        <div class="card-head">
+          <h3>💀 Мёртвая очередь (DLQ)</h3>
+          <button class="btn btn-ghost btn-sm" id="replay-all-btn" data-action="replay-all">↻ Все</button>
+        </div>
+        <p class="muted small">Сюда попадают сообщения, которые не удалось обработать после всех повторных попыток. Можно вернуть их в исходную очередь.</p>
+        <div id="dlq-list"></div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<div class="toasts" id="toasts"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
